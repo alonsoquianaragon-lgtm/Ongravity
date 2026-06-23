@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Ongravity · Informe Diario</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #09090f;
+      color: #e2dfd8;
+      font-family: -apple-system, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(160deg, #120820 0%, #0a0a14 100%);
+      border-bottom: 1px solid #5b21b6;
+      padding: 18px 16px 14px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-top {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .header-title { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+    .header-sub { font-size: 10px; color: #a855f7; letter-spacing: 2px; margin-top: 1px; }
+    .tg-badge {
+      margin-left: auto; background: #229ED9; border-radius: 7px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; color: #fff;
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      flex: 1; padding: 9px 0; border-radius: 9px; border: none;
+      font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.2s;
+    }
+    .tab.active { background: #7c3aed; color: #fff; }
+    .tab.inactive { background: #1a1a28; color: #666; }
+
+    /* CONTENT */
+    .content { padding: 18px 16px; max-width: 500px; margin: 0 auto; }
+
+    /* FIELD */
+    .field { margin-bottom: 18px; }
+    .label {
+      font-size: 10px; color: #a855f7; letter-spacing: 2px;
+      font-weight: 700; display: block; margin-bottom: 7px;
+    }
+    input[type="date"] {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      background: #1a1a28; border: 1px solid #5b21b6;
+      color: #e2dfd8; font-size: 15px; outline: none;
+    }
+
+    /* PILL BUTTONS */
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 9px 15px; border-radius: 9px; border: none;
+      font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .pill.on { background: #7c3aed; color: #fff; }
+    .pill.off { background: #1a1a28; color: #666; }
+
+    /* CHECKLIST */
+    .checklist-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .check-counter {
+      border-radius: 20px; padding: 3px 11px; font-size: 12px; font-weight: 700;
+      transition: background 0.3s;
+    }
+    .check-counter.full { background: #166534; color: #86efac; }
+    .check-counter.partial { background: #1a1a28; color: #666; }
+    .checklist { border-radius: 12px; overflow: hidden; border: 1px solid #1e1e30; }
+    .check-item {
+      display: flex; align-items: center; gap: 12; padding: 13px 14px;
+      cursor: pointer; transition: background 0.15s; border-bottom: 1px solid #1a1a28;
+      gap: 12px;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item.checked { background: #0a180a; }
+    .check-item.unchecked-even { background: #121220; }
+    .check-item.unchecked-odd { background: #0f0f1c; }
+    .check-box {
+      width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; transition: all 0.15s;
+    }
+    .check-box.on { background: #166534; color: #86efac; }
+    .check-box.off { background: #1e1e30; color: transparent; }
+    .check-label { font-size: 14px; transition: color 0.15s; }
+    .check-label.on { color: #86efac; font-weight: 600; }
+    .check-label.off { color: #9d9a94; }
+
+    /* TEXTAREA */
+    textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      background: #1a1a28; border: 1px solid #1e1e30;
+      color: #e2dfd8; font-size: 14px; resize: vertical;
+      font-family: inherit; outline: none; line-height: 1.5;
+    }
+    textarea:focus { border-color: #5b21b6; }
+
+    /* SEND BUTTON */
+    .send-btn {
+      width: 100%; padding: 16px; border-radius: 13px; border: none;
+      font-weight: 700; font-size: 16px; cursor: pointer;
+      letter-spacing: 0.3px; transition: all 0.3s; margin-top: 4px;
+    }
+    .send-btn.idle { background: linear-gradient(135deg, #229ED9, #1a7cb5); color: #fff; }
+    .send-btn.sending { background: #1a3a5e; color: #888; cursor: not-allowed; }
+    .send-btn.success { background: #166534; color: #86efac; }
+    .send-btn.error-state { background: #7f1d1d; color: #fca5a5; }
+
+    .error-box {
+      margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+      background: #1c0a0a; border: 1px solid #7f1d1d; color: #fca5a5; font-size: 13px;
+      display: none;
+    }
+
+    /* REMINDER BANNER */
+    .reminder {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: linear-gradient(90deg, #92400e, #b45309);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .reminder span { font-weight: 700; font-size: 14px; }
+    .reminder button { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+
+    /* HISTORY */
+    .history-label { font-size: 10px; color: #a855f7; letter-spacing: 2px; font-weight: 700; margin-bottom: 14px; }
+    .history-card {
+      background: #121220; border-radius: 12px; padding: 14px 15px;
+      margin-bottom: 10px; border: 1px solid #1e1e30;
+    }
+    .history-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .history-date { font-weight: 700; font-size: 15px; color: #e2dfd8; }
+    .history-meta { font-size: 12px; color: #666; margin-top: 2px; }
+    .history-checks { font-size: 12px; margin-top: 2px; }
+    .history-checks.full { color: #86efac; }
+    .history-checks.partial { color: #fbbf24; }
+    .ver-btn {
+      padding: 7px 14px; border-radius: 8px; border: none;
+      background: #7c3aed; color: #fff; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .reenviar-btn {
+      width: 100%; padding: 10px 0; border-radius: 9px; border: none;
+      background: #229ED9; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .reenviar-btn.ok { background: #166534; color: #86efac; }
+
+    .empty-state { text-align: center; color: #444; margin-top: 60px; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<div id="reminder" class="reminder" style="display:none;">
+  <span>⏰ Son las 22:00 — ¡Envía el informe de hoy!</span>
+  <button onclick="document.getElementById('reminder').style.display='none'">✕</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">O</div>
+    <div>
+      <div class="header-title">ONGRAVITY</div>
+      <div class="header-sub">INFORME DIARIO</div>
+    </div>
+    <div class="tg-badge">✈️ Telegram</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-form" onclick="switchTab('form')">📝 Nuevo informe</button>
+    <button class="tab inactive" id="tab-history" onclick="switchTab('history')">📁 Historial</button>
+  </div>
+</div>
+
+<!-- FORM VIEW -->
+<div id="view-form" class="content">
+
+  <!-- Fecha -->
+  <div class="field">
+    <label class="label">FECHA</label>
+    <input type="date" id="input-date" onchange="onDateChange()">
+  </div>
+
+  <!-- Encargado -->
+  <div class="field">
+    <label class="label">ENCARGADO/A</label>
+    <div class="pills" id="encargados"></div>
+  </div>
+
+  <!-- Turno -->
+  <div class="field">
+    <label class="label">TURNO</label>
+    <div class="pills" id="turnos"></div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="field">
+    <div class="checklist-header">
+      <label class="label" style="margin-bottom:0">CONTROL DIARIO</label>
+      <span class="check-counter partial" id="check-counter">0/13</span>
+    </div>
+    <div class="checklist" id="checklist"></div>
+  </div>
+
+  <!-- Incidencias -->
+  <div class="field">
+    <label class="label">INCIDENCIAS IMPORTANTES DEL DÍA</label>
+    <textarea id="incidencias" rows="3" oninput="saveField('incidencias', this.value)"></textarea>
+  </div>
+
+  <!-- Decisiones -->
+  <div class="field">
+    <label class="label">DECISIONES TOMADAS / ACCIONES REALIZADAS</label>
+    <textarea id="decisiones" rows="3" placeholder="Describe las acciones tomadas hoy..." oninput="saveField('decisiones', this.value)"></textarea>
+  </div>
+
+  <button class="send-btn idle" id="send-btn" onclick="submitAndSend()">✈️ Guardar y enviar al grupo</button>
+  <div class="error-box" id="error-box">❌ Error al enviar. Comprueba la conexión e inténtalo de nuevo.</div>
+</div>
+
+<!-- HISTORY VIEW -->
+<div id="view-history" class="content" style="display:none;">
+  <div class="history-label" id="history-label">INFORMES GUARDADOS</div>
+  <div id="history-list"></div>
+</div>
+
+<script>
+  const BOT_TOKEN = "8830083696:AAGNPsWRTuaVh4WU4xDWBJ-PFp75xhQ2-s0";
+  const CHAT_ID = "-1003759084048";
+  const STORAGE_KEY = "ongravity_v2";
+
+  const ENCARGADOS = ["Alon","Fer","Nacho","Mel","Darío","Dani","Rodri","Alexis","Sergio"];
+  const TURNOS = ["L-V 17:00-22:00","S-D 12:00-22:00","Otro"];
+  const CHECKS = [
+    {id:8, label:"Apertura / Cierre correcto"},
+    {id:9, label:"Personal completo y puntual"},
+    {id:10,label:"Personal en prácticas controlado"},
+    {id:11,label:"Operativa general fluida"},
+    {id:12,label:"Seguridad instalaciones"},
+    {id:13,label:"Limpieza general"},
+    {id:14,label:"Atención al cliente"},
+    {id:15,label:"Incidencias con clientes"},
+    {id:16,label:"Caja cuadrada"},
+    {id:17,label:"Stock mínimo cubierto"},
+    {id:18,label:"Consumos preferentes usados"},
+    {id:19,label:"Eventos / actividades del día"},
+    {id:20,label:"Apps / reservas controladas"},
+  ];
+
+  function todayStr() {
+    return new Date().toISOString().slice(0,10);
+  }
+  function formatDate(d) {
+    const [y,m,day] = d.split("-"); return `${day}/${m}/${y}`;
+  }
+
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  }
+  function saveAll(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+  function emptyReport(date) {
+    const checks = {}; CHECKS.forEach(c => checks[c.id] = false);
+    return { date, encargado:"", turno:"L-V 17:00-22:00", checks, incidencias:"-Ninguna incidencia.", decisiones:"", submitted:false };
+  }
+
+  let currentDate = todayStr();
+  let reports = loadAll();
+
+  function getReport(date) {
+    return reports[date] || emptyReport(date);
+  }
+  function setReport(r) {
+    reports[r.date] = r; saveAll(reports);
+  }
+
+  // ── INIT ──
+  function init() {
+    document.getElementById("input-date").value = currentDate;
+    renderEncargados();
+    renderTurnos();
+    renderChecklist();
+    loadFormValues();
+    startReminderCheck();
+  }
+
+  function onDateChange() {
+    currentDate = document.getElementById("input-date").value;
+    renderEncargados();
+    renderTurnos();
+    renderChecklist();
+    loadFormValues();
+    resetSendBtn();
+  }
+
+  function loadFormValues() {
+    const r = getReport(currentDate);
+    document.getElementById("incidencias").value = r.incidencias;
+    document.getElementById("decisiones").value = r.decisiones;
+    if (r.submitted) setSendSuccess();
+    else resetSendBtn();
+  }
+
+  // ── ENCARGADOS ──
+  function renderEncargados() {
+    const r = getReport(currentDate);
+    const el = document.getElementById("encargados");
+    el.innerHTML = ENCARGADOS.map(n =>
+      `<button class="pill ${r.encargado===n?'on':'off'}" onclick="selectEncargado('${n}')">${n}</button>`
+    ).join("");
+  }
+  function selectEncargado(n) {
+    const r = getReport(currentDate); r.encargado = n; setReport(r);
+    renderEncargados(); resetSendBtn();
+  }
+
+  // ── TURNOS ──
+  function renderTurnos() {
+    const r = getReport(currentDate);
+    const el = document.getElementById("turnos");
+    el.innerHTML = TURNOS.map(t =>
+      `<button class="pill ${r.turno===t?'on':'off'}" onclick="selectTurno('${t}')">${t}</button>`
+    ).join("");
+  }
+  function selectTurno(t) {
+    const r = getReport(currentDate); r.turno = t; setReport(r);
+    renderTurnos(); resetSendBtn();
+  }
+
+  // ── CHECKLIST ──
+  function renderChecklist() {
+    const r = getReport(currentDate);
+    const el = document.getElementById("checklist");
+    el.innerHTML = CHECKS.map((c,i) => {
+      const on = r.checks[c.id];
+      const bg = on ? "checked" : (i%2===0 ? "unchecked-even":"unchecked-odd");
+      return `<div class="check-item ${bg}" onclick="toggleCheck(${c.id})">
+        <div class="check-box ${on?'on':'off'}">${on?'✓':''}</div>
+        <span class="check-label ${on?'on':'off'}">${c.label}</span>
+      </div>`;
+    }).join("");
+    updateCounter(r);
+  }
+  function toggleCheck(id) {
+    const r = getReport(currentDate);
+    r.checks[id] = !r.checks[id]; setReport(r);
+    renderChecklist(); resetSendBtn();
+  }
+  function updateCounter(r) {
+    const count = CHECKS.filter(c => r.checks[c.id]).length;
+    const el = document.getElementById("check-counter");
+    el.textContent = `${count}/${CHECKS.length}`;
+    el.className = `check-counter ${count===CHECKS.length?'full':'partial'}`;
+  }
+
+  // ── FIELDS ──
+  function saveField(field, val) {
+    const r = getReport(currentDate); r[field] = val; setReport(r); resetSendBtn();
+  }
+
+  // ── TELEGRAM ──
+  function buildText(r) {
+    const lines = CHECKS.map(c => `${r.checks[c.id]?'✅':'❌'} ${c.label}`).join('\n');
+    return `━━━━━━━━━━━━━━━━━━━━━\n` +
+      `📋 *ONGRAVITY — INFORME DIARIO*\n` +
+      `━━━━━━━━━━━━━━━━━━━━━\n` +
+      `📅 Fecha: ${formatDate(r.date)}\n` +
+      `🕐 Turno: ${r.turno}\n` +
+      `👤 Encargado/a: *${r.encargado||'—'}*\n\n` +
+      `*CONTROL DIARIO*\n${lines}\n\n` +
+      `⚠️ *INCIDENCIAS:*\n${r.incidencias}\n\n` +
+      `📌 *DECISIONES / ACCIONES:*\n${r.decisiones||'—'}\n` +
+      `━━━━━━━━━━━━━━━━━━━━━`;
+  }
+
+  async function sendTelegram(text) {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode:"Markdown" })
+    });
+    return res.ok;
+  }
+
+  async function submitAndSend() {
+    const r = getReport(currentDate);
+    if (!r.encargado) { alert("Selecciona el encargado antes de enviar"); return; }
+    const btn = document.getElementById("send-btn");
+    const errBox = document.getElementById("error-box");
+    btn.className = "send-btn sending";
+    btn.textContent = "⏳ Enviando...";
+    btn.disabled = true;
+    errBox.style.display = "none";
+    r.submitted = true; setReport(r);
+    try {
+      const ok = await sendTelegram(buildText(r));
+      if (ok) { setSendSuccess(); document.getElementById("reminder").style.display="none"; }
+      else throw new Error("not ok");
+    } catch {
+      btn.className = "send-btn idle";
+      btn.textContent = "✈️ Guardar y enviar al grupo";
+      btn.disabled = false;
+      errBox.style.display = "block";
+    }
+  }
+
+  function setSendSuccess() {
+    const btn = document.getElementById("send-btn");
+    btn.className = "send-btn success";
+    btn.textContent = "✅ Informe enviado al grupo";
+    btn.disabled = false;
+  }
+  function resetSendBtn() {
+    const btn = document.getElementById("send-btn");
+    btn.className = "send-btn idle";
+    btn.textContent = "✈️ Guardar y enviar al grupo";
+    btn.disabled = false;
+    document.getElementById("error-box").style.display="none";
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    document.getElementById("view-form").style.display = tab==="form" ? "block":"none";
+    document.getElementById("view-history").style.display = tab==="history" ? "block":"none";
+    document.getElementById("tab-form").className = `tab ${tab==="form"?"active":"inactive"}`;
+    document.getElementById("tab-history").className = `tab ${tab==="history"?"active":"inactive"}`;
+    if (tab==="history") renderHistory();
+  }
+
+  // ── HISTORY ──
+  function renderHistory() {
+    const all = loadAll();
+    const dates = Object.keys(all).sort().reverse();
+    const el = document.getElementById("history-list");
+    document.getElementById("history-label").textContent = `INFORMES GUARDADOS — ${dates.length} total`;
+    if (dates.length === 0) {
+      el.innerHTML = '<div class="empty-state">No hay informes guardados todavía.</div>'; return;
+    }
+    el.innerHTML = dates.map(date => {
+      const r = all[date];
+      const checked = CHECKS.filter(c => r.checks[c.id]).length;
+      const full = checked === CHECKS.length;
+      return `<div class="history-card">
+        <div class="history-top">
+          <div>
+            <div class="history-date">${formatDate(date)}</div>
+            <div class="history-meta">${r.encargado||'Sin encargado'} · ${r.turno}</div>
+            <div class="history-checks ${full?'full':'partial'}">${checked}/${CHECKS.length} checks${r.submitted?' · ✅ Enviado':''}</div>
+          </div>
+          <button class="ver-btn" onclick="verReport('${date}')">Ver</button>
+        </div>
+        <button class="reenviar-btn" id="rbtn-${date}" onclick="reenviar('${date}')">✈️ Reenviar al grupo</button>
+      </div>`;
+    }).join("");
+  }
+
+  function verReport(date) {
+    currentDate = date;
+    document.getElementById("input-date").value = date;
+    switchTab("form");
+    renderEncargados(); renderTurnos(); renderChecklist(); loadFormValues();
+  }
+
+  async function reenviar(date) {
+    const r = loadAll()[date];
+    const btn = document.getElementById(`rbtn-${date}`);
+    btn.textContent = "⏳ Enviando..."; btn.disabled = true;
+    const ok = await sendTelegram(buildText(r));
+    if (ok) { btn.textContent = "✅ Reenviado"; btn.className = "reenviar-btn ok"; }
+    else { btn.textContent = "❌ Error — inténtalo de nuevo"; btn.disabled = false; }
+  }
+
+  // ── REMINDER 22:00 ──
+  function startReminderCheck() {
+    setInterval(() => {
+      const now = new Date();
+      if (now.getHours()===22 && now.getMinutes()===0) {
+        const r = loadAll()[todayStr()];
+        if (!r || !r.submitted) document.getElementById("reminder").style.display="flex";
+      }
+    }, 60000);
+  }
+
+  init();
+</script>
+</body>
+</html>
